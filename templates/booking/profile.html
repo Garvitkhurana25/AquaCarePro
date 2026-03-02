@@ -1,0 +1,38 @@
+{% extends 'booking/base.html' %}
+
+{% block title %}My Profile - AQUACARE PRO{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-8 mt-10 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Your Profile</h2>
+    
+    <div class="mb-6 bg-gray-50 p-4 rounded-md">
+        <p class="text-lg"><strong>Username:</strong> {{ user.username }}</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-4">
+            <label for="{{ form.email.id_for_label }}" class="block text-gray-700 text-sm font-bold mb-2">Email Address:</label>
+            {{ form.email }}
+        </div>
+        
+        <div class="mb-4">
+            <label for="{{ form.address.id_for_label }}" class="block text-gray-700 text-sm font-bold mb-2">Address:</label>
+            {{ form.address }}
+        </div>
+
+        <div class="mb-6">
+            <label for="{{ form.phone_number.id_for_label }}" class="block text-gray-700 text-sm font-bold mb-2">Phone Number:</label>
+            {{ form.phone_number }}
+        </div>
+        
+        <div class="flex items-center justify-center">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full">
+                Save Changes
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

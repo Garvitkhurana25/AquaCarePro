@@ -1,0 +1,43 @@
+{% extends 'booking/base.html' %}
+
+{% block title %}Submit Feedback - AQUACARE PRO{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-8 mt-10 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">Leave Feedback for:</h2>
+    <div class="bg-gray-50 p-4 rounded-md mb-6">
+        <p class="font-semibold text-lg">
+            {% for service in booking.services.all %}
+                {{ service.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        <p class="text-sm text-gray-600">on {{ booking.slot_datetime|date:"F d, Y" }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2">Rating (1-5):</label>
+            <div class="flex space-x-4 text-lg">
+                {% for radio in form.rating %}
+                <label class="flex items-center space-x-1 cursor-pointer">
+                    {{ radio.tag }}
+                    <span>{{ radio.choice_label }} ★</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="mb-6">
+            <label class="block text-gray-700 text-sm font-bold mb-2" for="{{ form.comment.id_for_label }}">Comment:</label>
+            {{ form.comment }}
+        </div>
+        
+        <div class="flex items-center justify-center">
+            <button type="submit" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full">
+                Submit Feedback
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

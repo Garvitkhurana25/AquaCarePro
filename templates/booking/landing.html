@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to AquaCare Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        
+        .hero-bg {
+            background-color: #111827; 
+            background-image: radial-gradient(circle at top right, rgba(12, 74, 110, 0.2), transparent 40%);
+        }
+
+        
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .fade-in-down {
+            animation: fadeInDown 0.8s ease-out forwards;
+        }
+        .slide-in-right {
+            animation: slideInRight 2s ease-out forwards;
+        }
+
+        .fade-in-delay-1 { animation-delay: 0.2s; opacity: 0; }
+        .fade-in-delay-2 { animation-delay: 0.4s; opacity: 0; }
+        .slide-in-delay { animation-delay: 0.2s; opacity: 0; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+    <div class="hero-bg min-h-screen flex flex-col overflow-hidden">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <a href="#" class="text-2xl font-bold text-white">AQUACARE PRO</a>
+                <div>
+                    <a href="{% url 'facilities' %}" class="px-4 hover:text-blue-300">Services</a>
+                    <a href="{% url 'login' %}" class="px-4 hover:text-blue-300">Login</a>
+                    <a href="{% url 'register' %}" class="ml-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-md">Register</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="flex-grow container mx-auto px-6 flex items-center">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                
+                <div class="text-center md:text-left">
+                    <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4 fade-in-down">
+                        Shining Cars, Happy Drivers
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-300 mb-8 fade-in-down fade-in-delay-1">
+                        Clean, shine, and care - your car deserves the best.
+                    </p>
+                    <div class="flex justify-center md:justify-start space-x-4 fade-in-down fade-in-delay-2">
+                        <a href="{% url 'login' %}" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full transition duration-300">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+
+                <div class="slide-in-right slide-in-delay">
+                    <img src="{% static 'images/yellow-car.webp' %}" alt="Clean yellow sports car" class="w-full h-auto">
+                    
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>

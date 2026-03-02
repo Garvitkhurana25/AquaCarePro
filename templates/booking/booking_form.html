@@ -1,0 +1,118 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-lg">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">Schedule Your Service</h1>
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div class="mb-6">
+            <label for="{{ form.vehicle_type.id_for_label }}" class="block text-gray-700 text-sm font-bold mb-2">1. Select Vehicle Type:</label>
+            {{ form.vehicle_type }}
+        </div>
+        <div class="mb-6">
+            <label class="block text-gray-700 text-sm font-bold mb-2">2. Select Service(s):</label>
+            <div class="space-y-2">
+            {% for choice in form.services %}
+                <div class="flex items-center">
+                    {{ choice.tag }}
+                    <label for="{{ choice.id_for_label }}" class="ml-2">{{ choice.choice_label }}</label>
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+
+        <div id="interior-wash-section" class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg hidden">
+            <div class="flex items-center">
+                {{ form.include_interior_wash }}
+                <label for="{{ form.include_interior_wash.id_for_label }}" class="ml-2 font-bold text-gray-700">Include Interior Washing?</label>
+            </div>
+        </div>
+        
+        <div id="addon-choice-section" class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg hidden">
+            <label class="block text-gray-700 text-sm font-bold mb-2">Select Your Free Add-on Package:</label>
+            {% for radio in form.addon_choice %}
+                <div class="flex items-center mb-2">
+                    {{ radio.tag }}
+                    <label for="{{ radio.id_for_label }}" class="ml-2">{{ radio.choice_label }}</label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="mb-8">
+            <label class="block text-gray-700 text-sm font-bold mb-2">3. Choose a Date & Time:</label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.slot_date.id_for_label }}" class="text-sm text-gray-600">Date</label>
+                    {{ form.slot_date }}
+                </div>
+                <div>
+                    <label for="{{ form.slot_time.id_for_label }}" class="text-sm text-gray-600">Available Time Slots</label>
+                    {{ form.slot_time }}
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full">Book Now</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    const vehicleSelect = document.getElementById('{{ form.vehicle_type.id_for_label }}');
+    const serviceCheckboxes = document.querySelectorAll('input[name="{{ form.services.name }}"]');
+    const interiorWashSection = document.getElementById('interior-wash-section');
+    const interiorWashCheckbox = document.getElementById('{{ form.include_interior_wash.id_for_label }}');
+    const addonChoiceSection = document.getElementById('addon-choice-section');
+    
+
+    const vehicleWashSlug = "{{ vehicle_wash_slug }}";
+    const servicesData = JSON.parse(document.getElementById('services-data').textContent);
+
+    function checkConditions() {
+        const selectedVehicle = vehicleSelect.value;
+        
+
+        let isWashServiceSelected = false;
+        serviceCheckboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                const serviceId = checkbox.value;
+                if (servicesData[serviceId] === vehicleWashSlug) {
+                    isWashServiceSelected = true;
+                }
+            }
+        });
+
+        const isWashableVehicle = ['4_WHEELER', 'HEAVY'].includes(selectedVehicle);
+        
+
+        if (isWashableVehicle && isWashServiceSelected) {
+            interiorWashSection.classList.remove('hidden');
+        } else {
+            interiorWashSection.classList.add('hidden');
+            interiorWashCheckbox.checked = false; 
+        }
+        
+
+        if (!interiorWashSection.classList.contains('hidden') && interiorWashCheckbox.checked) {
+            addonChoiceSection.classList.remove('hidden');
+        } else {
+            addonChoiceSection.classList.add('hidden');
+        }
+    }
+
+    vehicleSelect.addEventListener('change', checkConditions);
+    serviceCheckboxes.forEach(checkbox => checkbox.addEventListener('change', checkConditions));
+    interiorWashCheckbox.addEventListener('change', checkConditions);
+
+    
+    checkConditions();
+});
+</script>
+{% endblock %}

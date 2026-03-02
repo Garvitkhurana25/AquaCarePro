@@ -1,0 +1,97 @@
+{% extends 'booking/base.html' %}
+
+{% block title %}Our Services - AQUACARE PRO{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-12 px-6">
+    <h1 class="text-4xl font-bold text-gray-800 mb-10 text-center" style="color: white;">Our Services</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for service in services %}
+        <div class="bg-white p-6 rounded-xl shadow-lg flex flex-col justify-between">
+            <div>
+                <h2 class="text-2xl font-bold {% if service.is_bookable %}text-blue-600{% else %}text-gray-700{% endif %} mb-3">{{ service.name }}</h2>
+                <p class="text-gray-500 mb-4 text-sm font-bold uppercase">{{ service.price_info }}</p>
+                <p class="text-gray-600 mb-6">{{ service.description }}</p>
+            </div>
+            
+            {% if service.is_bookable %}
+            <button data-service-id="{{ service.id }}" data-service-name="{{ service.name }}" class="book-service-btn mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-full transition duration-300">
+                Book Service
+            </button>
+            {% else %}
+            <div class="mt-4 text-center py-2 px-4 bg-gray-100 text-gray-500 rounded-full text-sm font-medium">
+                Add-on Service
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="vehicle-modal" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md">
+        <h2 class="text-2xl font-bold mb-4">Select Vehicle Type for <span id="modal-service-name" class="text-blue-600"></span></h2>
+        <p class="text-gray-600 mb-6">Please select the type of vehicle you want to book this service for.</p>
+        
+        <select id="vehicle-type-select" class="shadow-sm border rounded w-full py-2 px-3 text-gray-700">
+            <option value="">-- Select a vehicle type --</option>
+            {% for value, label in vehicle_types %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+        
+        <div class="mt-8 flex justify-end space-x-4">
+            <button id="modal-cancel-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">Cancel</button>
+            <button id="modal-proceed-btn" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:bg-gray-400" disabled>Proceed</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('vehicle-modal');
+    const modalServiceName = document.getElementById('modal-service-name');
+    const vehicleTypeSelect = document.getElementById('vehicle-type-select');
+    const proceedBtn = document.getElementById('modal-proceed-btn');
+    const cancelBtn = document.getElementById('modal-cancel-btn');
+    const bookButtons = document.querySelectorAll('.book-service-btn');
+    
+    let selectedServiceId = null;
+
+    bookButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            selectedServiceId = this.dataset.serviceId;
+            modalServiceName.textContent = this.dataset.serviceName;
+            modal.classList.remove('hidden');
+        });
+    });
+
+    cancelBtn.addEventListener('click', function() {
+        modal.classList.add('hidden');
+        vehicleTypeSelect.value = '';
+        proceedBtn.disabled = true;
+    });
+
+    vehicleTypeSelect.addEventListener('change', function() {
+        if (this.value) {
+            proceedBtn.disabled = false;
+        } else {
+            proceedBtn.disabled = true;
+        }
+    });
+
+    proceedBtn.addEventListener('click', function() {
+        const vehicleType = vehicleTypeSelect.value;
+        if (selectedServiceId && vehicleType) {
+            // Construct the URL and redirect to the booking page
+            const bookingUrl = `{% url 'booking_view' %}?service_id=${selectedServiceId}&vehicle_type=${vehicleType}`;
+            window.location.href = bookingUrl;
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'booking/base.html' %}
+{% block title %}Manage Services{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-gray-800" style="color: white;">Manage Services</h1>
+        <a href="{% url 'add_service' %}" class="bg-green-500 text-white font-bold py-2 px-4 rounded hover:bg-green-600">Add New Service</a>
+    </div>
+    <div class="bg-white p-6 rounded-lg shadow-md">
+        <table class="min-w-full">
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="py-2 px-4 text-left">Name</th>
+                    <th class="py-2 px-4 text-left">Price Info</th>
+                    <th class="py-2 px-4 text-left">Is Bookable?</th>
+                    <th class="py-2 px-4 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                <tr class="border-b">
+                    <td class="py-2 px-4">{{ service.name }}</td>
+                    <td class="py-2 px-4">{{ service.price_info }}</td>
+                    <td class="py-2 px-4">{% if service.is_bookable %}Yes{% else %}No{% endif %}</td>
+                    <td class="py-2 px-4 flex space-x-2">
+                        <a href="{% url 'edit_service' service_id=service.id %}" class="text-blue-500 hover:underline">Edit</a>
+                        <a href="{% url 'delete_service' service_id=service.id %}" class="text-red-500 hover:underline" onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

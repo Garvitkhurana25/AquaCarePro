@@ -1,0 +1,79 @@
+{% extends 'booking/base.html' %}
+
+{% block title %}Dashboard - AQUACARE PRO{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6" style="color: white !important">Welcome, {{ user.username }}!</h1>
+
+    <div class="mb-8">
+        <h2 class="text-2xl font-semibold text-gray-700 mb-4" style="color:black !important">Your Upcoming Bookings</h2>
+        {% if upcoming_bookings %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for booking in upcoming_bookings %}
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-500">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">
+                                    {% for service in booking.services.all %}
+                                        {{ service.name }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                </h3>
+                                <p class="text-gray-600">{{ booking.get_vehicle_type_display }}</p>
+                            </div>
+                            {% if user.is_staff %}
+                                <a href="/admin/booking/booking/{{ booking.id }}/change/" target="_blank" class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300">
+                                    Edit
+                                </a>
+                            {% endif %}
+                        </div>
+                        <p class="text-gray-800 mt-2 font-mono bg-gray-100 inline-block px-2 py-1 rounded">
+                            {{ booking.slot_datetime|date:"D, d M Y" }} at {{ booking.slot_datetime|date:"P" }}
+                        </p>
+                        <p class="mt-2 text-sm font-medium text-blue-600">Status: {{ booking.status }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-blue-50 border border-blue-200 text-blue-800 p-4 rounded-lg">
+                <p>You have no upcoming bookings.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <h2 class="text-2xl font-semibold text-gray-700 mb-4 " style="color: black;">Completed Bookings (Pending Feedback)</h2>
+        {% if past_bookings %}
+            <div class="space-y-4">
+                {% for booking in past_bookings %}
+                    <div class="bg-white p-4 rounded-lg shadow-sm flex justify-between items-center">
+                        <div>
+                            <h3 class="font-semibold text-gray-800">
+                                {% for service in booking.services.all %}
+                                    {{ service.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </h3>
+                            <p class="text-sm text-gray-500">Completed on: {{ booking.slot_datetime|date:"d M Y" }}</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            {% if user.is_staff %}
+                                <a href="/admin/booking/booking/{{ booking.id }}/change/" target="_blank" class="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300">
+                                    Edit
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'feedback_view' booking_id=booking.id %}" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full">
+                                Leave Feedback
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+             <div class="bg-gray-50 border border-gray-200 text-gray-600 p-4 rounded-lg">
+                <p>No completed bookings are awaiting feedback.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

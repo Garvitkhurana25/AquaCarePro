@@ -1,0 +1,39 @@
+{% extends 'booking/base.html' %}
+{% block title %}Manage Bookings{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6" style="color: white;">Manage All Bookings</h1>
+    <div class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="py-2 px-4 text-left">Booking ID</th>
+                    <th class="py-2 px-4 text-left">User</th>
+                    <th class="py-2 px-4 text-left">Services</th>
+                    <th class="py-2 px-4 text-left">Slot Time</th>
+                    <th class="py-2 px-4 text-left">Status</th>
+                    <th class="py-2 px-4 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr class="border-b">
+                    <td class="py-2 px-4 font-mono">#{{ booking.id }}</td>
+                    <td class="py-2 px-4">{{ booking.user.username }}</td>
+                    <td class="py-2 px-4">{% for s in booking.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                    <td class="py-2 px-4">{{ booking.slot_datetime|date:"d M Y, P" }}</td>
+                    <td class="py-2 px-4">{{ booking.status }}</td>
+                    <td class="py-2 px-4 flex space-x-2">
+                        <a href="{% url 'edit_booking' booking_id=booking.id %}" class="text-blue-500 hover:underline">Edit</a>
+                        <a href="{% url 'delete_booking' booking_id=booking.id %}" class="text-red-500 hover:underline" onclick="return confirm('Are you sure you want to delete this booking?')">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center py-4 text-gray-500">No bookings found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
